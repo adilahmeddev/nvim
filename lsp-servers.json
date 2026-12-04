@@ -17,7 +17,6 @@
       "local": true
     },
     "just": {},
-    "vtsls": {},
     "basedpyright": {},
     "powershell_es": {
       "bundle_path": "c:\\PowerShellEditorServices",

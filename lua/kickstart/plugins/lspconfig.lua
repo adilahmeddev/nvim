@@ -1,7 +1,6 @@
 local required_lsp_servers = {
   'clangd',
   'gopls',
-  'vtsls',
   'basedpyright',
   'jsonls',
   'lua_ls',
