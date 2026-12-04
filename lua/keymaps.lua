@@ -143,7 +143,7 @@ end, {
 
 vim.api.nvim_create_user_command('LspLog', function()
   require('lsp_log').open()
-end, { desc = 'Show LSP logs (custom + nvim lsp.log) in a floating modal' })
+end, { desc = 'Show nvim lsp.log in a floating modal' })
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
