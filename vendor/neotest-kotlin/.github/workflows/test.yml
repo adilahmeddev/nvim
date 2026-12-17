@@ -1,0 +1,48 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    name: tests (nvim ${{ matrix.rev }}, gradle ${{ matrix.gradle }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04]
+        rev: [nightly]
+        gradle: ["8.13", "9.9.4"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.rev }}
+
+      # nvim-treesitter (main branch) compiles parsers with the tree-sitter CLI
+      - name: Install tree-sitter CLI
+        run: npm install -g tree-sitter-cli
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # The plugin always shells out to ./gradlew, so pin the example
+      # project's wrapper to the Gradle version under test.
+      - name: Use Gradle ${{ matrix.gradle }} in example project
+        working-directory: tests/example_project
+        run: |
+          sed -i 's#gradle-.*-bin\.zip#gradle-${{ matrix.gradle }}-bin.zip#' gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --version
+
+      - name: Run tests
+        run: |
+          nvim --version
+          make test
