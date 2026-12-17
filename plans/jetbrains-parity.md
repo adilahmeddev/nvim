@@ -1,6 +1,6 @@
 # Neovim config: JetBrains parity plan
 
-Written 17 December 2026 against `master` at `c1f33b7`. Nothing in this plan has been applied yet.
+Written 17 December 2026 against `master` at `c1f33b7`. Nothing in this plan has been applied yet. The gaps it leaves are picked up in [`plugin-forks/`](plugin-forks/README.md).
 
 ## Where the config stands
 
@@ -320,7 +320,7 @@ end
 return {
   {
     'nvim-neotest/neotest',
-    dependencies = { 'nvim-neotest/nvim-nio', 'fredrikaverpil/neotest-golang' },
+    dependencies = { 'nvim-neotest/nvim-nio', 'nvim-lua/plenary.nvim', 'fredrikaverpil/neotest-golang' },
     keys = {
       { '<leader>nr', nt(function(n) n.run.run() end), desc = 'Run nearest test' },
       { '<leader>nf', nt(function(n) n.run.run(vim.fn.expand '%') end), desc = 'Run tests in file' },
