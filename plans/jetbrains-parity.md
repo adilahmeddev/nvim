@@ -395,8 +395,8 @@ Add two servers, `kotlin_lsp` and `tsc`, and tune two you have. IDE-level refact
 
 | Language | Server | Change | Weaker than the IDE |
 | --- | --- | --- | --- |
-| Kotlin | [kotlin-lsp](https://github.com/Kotlin/kotlin-lsp), JetBrains’ own, built on IntelliJ | Add `kotlin_lsp` to `required_lsp_servers`; Mason installs it | Alpha. Gives completion, quick fixes, rename, organize imports, formatting and call hierarchy. Android Gradle support is marked experimental, and extract, inline, move and change signature are not on its feature list |
-| TypeScript, React Native | `tsc`, the language server inside TypeScript 7 | Add `tsc`. It replaces `tsgo`, deprecated in August 2026, and the `vtsls` you removed | Projects pinned below TypeScript 7 use the `tsc` on `PATH` rather than the one in `node_modules` |
+| Kotlin | [kotlin-lsp](https://github.com/Kotlin/kotlin-lsp), JetBrains’ own, built on IntelliJ | Add `kotlin_lsp` to `required_lsp_servers`; Mason installs it | Alpha. Gives completion, quick fixes, rename, organize imports, formatting and call hierarchy, and its release notes add extract variable, inline variable, safe delete and file moves that update imports. Android Gradle support is marked experimental. Extract function, change signature and moving a declaration are not listed |
+| TypeScript, React Native | `tsc`, the language server inside TypeScript 7 | Add `tsc`. It replaces `tsgo`, deprecated in August 2026, and the `vtsls` you removed | Its source has quick-fix code actions only, so the extract, inline and move refactorings `vtsls` had are gone. Projects pinned below TypeScript 7 use the `tsc` on `PATH` rather than the one in `node_modules` |
 | Rust | rust-analyzer through rustaceanvim | Version bump from Cleanup | Closest to the IDE: extract, inline, runnables, debuggables |
 | Zig | zls 0.17.1 from Mason | Turn on `enable_build_on_save` for compiler errors as diagnostics | zls must match the Zig version in use. Few refactorings beyond rename |
 | Go | gopls | Turn on inlay hints, the test code lens and staticcheck | Little; gopls has extract, inline and rename |
@@ -530,14 +530,14 @@ Kotlin and Android work is the real gap; the rest are smaller differences in how
 
 | JetBrains feature | Closest here | Gap |
 | --- | --- | --- |
-| Kotlin extract, inline, move, change signature | kotlin-lsp rename and quick fixes; refactoring.nvim extract and inline | The server is alpha and does not list these refactorings |
+| Kotlin extract function, change signature, move declaration | kotlin-lsp extract variable, inline variable, safe delete and file moves; refactoring.nvim extract function | The server is alpha and does not list the rest |
 | Android tooling: Compose preview, layout editor, Logcat, device manager | None | Stay in Android Studio |
 | Change Signature, Move, Safe Delete | Whatever each server offers as a code action | Uneven across languages |
 | Search Everywhere as one merged list | Separate telescope pickers | No single list of files, classes and actions |
 | Find Usages grouped by read, write, import | Trouble list grouped by file | No usage-type grouping |
 | Local History for the whole project | Per-file undo history and git | No project timeline |
 | Changelists | Git index and stash | No named changelists |
-| Coverage, profiler, database tools, HTTP client | Not covered by this plan | Plugins exist but were not evaluated here |
+| Coverage, profiler, database tools, HTTP client | Not covered by this plan | Evaluated in [`plugin-gaps/secondary-tools.md`](plugin-gaps/secondary-tools.md) |
 
 ### IdeaVim with the same leader keys
 
