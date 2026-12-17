@@ -1,5 +1,7 @@
 # Plugin gaps: closing what the parity plan leaves
 
+See [implementation and verification](../implementation.md) for the current status of all twelve features and remaining acceptance work.
+
 Written 17 December 2026. This plan follows [`../jetbrains-parity.md`](../jetbrains-parity.md) and assumes that plan has been applied first.
 
 The parity plan gets most JetBrains features from plugins as they ship. Twelve gaps remain where a plugin is stale, partial, or missing a behaviour the IDE has. Each has its own file here, stating the gap as it stands today and how the feature should behave once it is closed. None of the files say what code has to change.

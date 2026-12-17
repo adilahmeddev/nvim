@@ -59,6 +59,14 @@ return {
 
       -- Document existing key chains
       spec = {
+        { '<leader>x', group = 'Tool windows' },
+        { '<leader>r', group = 'Refactor' },
+        { '<leader>d', group = 'Debug' },
+        { '<leader>n', group = 'Tests' },
+        { '<leader>o', group = 'Run' },
+        { '<leader>g', group = 'Git' },
+        { '<leader>l', group = 'Local history' },
+
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },

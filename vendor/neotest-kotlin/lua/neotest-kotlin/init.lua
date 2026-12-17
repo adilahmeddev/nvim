@@ -6,6 +6,7 @@ local output_parser = require("neotest-kotlin.output_parser")
 local treesitter = require("neotest-kotlin.treesitter")
 
 local M = {}
+local junit = require("neotest-kotlin.junit")
 
 ---@class neotest.Adapter
 ---@field name string
@@ -17,7 +18,7 @@ M.Adapter = { name = "neotest-kotest" }
 ---@param dir string @Directory to treat as cwd
 ---@return string | nil @Absolute root dir of test suite
 function M.Adapter.root(dir)
-  return lib.files.match_root_pattern("gradlew")(dir)
+  return vim.fs.root(dir, { "gradlew", "gradlew.bat" })
 end
 
 ---Filter directories when searching for test files
@@ -42,7 +43,10 @@ end
 ---@param file_path string Absolute file path
 ---@return neotest.Tree | nil
 function M.Adapter.discover_positions(file_path)
-  return treesitter.parse_positions(file_path)
+  local source = lib.files.read(file_path)
+  require("nio").scheduler()
+  return junit.discover(file_path, source)
+    or treesitter.parse_positions(file_path)
 end
 
 ---Determines the package of a directory
@@ -89,6 +93,13 @@ function M.Adapter.build_spec(args)
   ---@type string
   local results_path = async.fn.tempname() .. ".txt"
   local pos = tree:data()
+  if pos.type == "dir" then
+    return
+  end
+  if pos.junit then
+    require("nio").scheduler()
+    return junit.spec(pos, M.Adapter.root(pos.path))
+  end
   local tests = "*"
 
   ---@type neotest.RunSpec
@@ -138,6 +149,10 @@ end
 ---@param tree neotest.Tree
 ---@return table<string, neotest.Result>
 function M.Adapter.results(spec, result, tree)
+  if spec.context.junit then
+    require("nio").scheduler()
+    return junit.results(spec, result, tree)
+  end
   local result_path = spec.context.results_path
   local path = spec.context.path
 

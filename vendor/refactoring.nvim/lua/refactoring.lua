@@ -116,6 +116,11 @@ end
 ---   `refactor_output_function` and `refactor_input_function`)
 ---@param opts refactor.refactor.extract_func.UserOpts?
 function M.extract_func(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring'.refactor_operatorfunc"
+    last_refactor = function(mode) require("refactoring.zig").apply("extract_func", mode) end
+    return "g@"
+  end
   local config = require("refactoring.config").get_config(0, {
     show_success_message = opts and opts.show_success_message,
     refactor = {
@@ -157,6 +162,11 @@ end
 ---   `refactor_output_statement`)
 ---@param opts refactor.refactor.extract_var.UserOpts?
 function M.extract_var(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring'.refactor_operatorfunc"
+    last_refactor = function(mode) require("refactoring.zig").apply("extract_var", mode) end
+    return "g@"
+  end
   local config = require("refactoring.config").get_config(0, {
     show_success_message = opts and opts.show_success_message,
     refactor = {
@@ -177,6 +187,11 @@ end
 ---   - Tree-sitter parser and queries (`refactor_reference` and `refactor_variable`)
 ---@param opts refactor.refactor.inline_var.UserOpts?
 function M.inline_var(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring'.refactor_operatorfunc"
+    last_refactor = function(mode) require("refactoring.zig").apply("inline_var", mode) end
+    return "g@l"
+  end
   local config = require("refactoring.config").get_config(0, {
     show_success_message = opts and opts.show_success_message,
     refactor = {
@@ -199,6 +214,11 @@ end
 ---   `refactor_function_call`)
 ---@param opts refactor.refactor.inline_func.UserOpts?
 function M.inline_func(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring'.refactor_operatorfunc"
+    last_refactor = function(mode) require("refactoring.zig").apply("inline_func", mode) end
+    return "g@l"
+  end
   local config = require("refactoring.config").get_config(0, {
     show_success_message = opts and opts.show_success_message,
     refactor = {

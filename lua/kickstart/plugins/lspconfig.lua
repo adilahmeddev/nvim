@@ -5,6 +5,8 @@ local required_lsp_servers = {
   'jsonls',
   'lua_ls',
   'zls',
+  'kotlin_lsp',
+  'tsc',
 }
 
 local local_lsp_servers = {}
@@ -21,8 +23,25 @@ local lsp_server_configs = {
   },
 }
 
+lsp_server_configs.gopls = {
+  settings = {
+    gopls = {
+      staticcheck = true,
+      hints = { parameterNames = true, assignVariableTypes = true },
+      codelenses = { test = true },
+    },
+  },
+}
+lsp_server_configs.zls = { settings = { zls = { enable_build_on_save = true } } }
+
 local required_mason_tools = {
   'stylua',
+  'tree-sitter-cli',
+  'codelldb',
+  'delve',
+  'debugpy',
+  'ktlint',
+  'detekt',
 }
 
 local function extend_unique(target, additions)
@@ -35,7 +54,7 @@ local function extend_unique(target, additions)
   return target
 end
 
-local log_path = vim.fn.stdpath 'config' .. '/log_file.txt'
+local log_path = vim.fn.stdpath 'state' .. '/lsp-startup.log'
 
 local function reset_lsp_log()
   local file = io.open(log_path, 'w')
@@ -114,7 +133,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
     map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
-    map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
+    map('grr', function()
+      require('telescope.builtin').lsp_references { include_current_line = true }
+    end, '[G]oto [R]eferences')
     map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
     map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
     map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
@@ -144,10 +165,22 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
     end
 
+    vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+    vim.lsp.codelens.enable(true, { bufnr = event.buf })
+    map('<leader>rR', function()
+      vim.lsp.buf.code_action { context = { only = { 'refactor' } } }
+    end, 'Refactor this (LSP)', { 'n', 'x' })
+    map('<leader>ro', function()
+      vim.lsp.buf.code_action { context = { only = { 'source.organizeImports' } }, apply = true }
+    end, 'Optimize imports')
+    map('<leader>xh', function()
+      vim.lsp.buf.typehierarchy 'subtypes'
+    end, 'Type hierarchy')
+
     -- Toggle inlay hints
     if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
       map('<leader>th', function()
-        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }, { bufnr = event.buf })
       end, '[T]oggle Inlay [H]ints')
     end
 
@@ -211,6 +244,7 @@ return {
     end,
     opts_extend = { 'ensure_installed' },
     config = function(_, opts)
+      opts.automatic_enable = { exclude = { 'rust_analyzer', 'ts_ls', 'tsgo' } }
       setup_lsp()
       require('mason-lspconfig').setup(opts)
     end,

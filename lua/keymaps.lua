@@ -104,9 +104,9 @@ vim.api.nvim_create_user_command('LspInfo', function(opts)
     return a.name < b.name
   end)
 
-  local pickers = require('telescope.pickers')
-  local finders = require('telescope.finders')
-  local previewers = require('telescope.previewers')
+  local pickers = require 'telescope.pickers'
+  local finders = require 'telescope.finders'
+  local previewers = require 'telescope.previewers'
   local conf = require('telescope.config').values
 
   pickers
@@ -150,13 +150,31 @@ end, { desc = 'Show nvim lsp.log in a floating modal' })
 
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
+--  See `:help (vim.hl.hl_op or vim.hl.on_yank)()`
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    (vim.hl.hl_op or vim.hl.on_yank)()
   end,
 })
 
 -- vim: ts=2 sts=2 sw=2 et
+
+vim.keymap.set('n', '<leader>sc', function()
+  require('telescope.builtin').lsp_dynamic_workspace_symbols { symbols = { 'class', 'struct', 'interface', 'enum' } }
+end, { desc = '[S]earch [C]lasses' })
+vim.keymap.set('n', '<leader>sa', function()
+  require('telescope.builtin').commands()
+end, { desc = '[S]earch [A]ctions' })
+vim.keymap.set('n', '<leader>e', '<cmd>Neotree toggle left reveal<cr>', { desc = 'Project window' })
+
+vim.keymap.set('n', '<leader>bd', function()
+  MiniBufremove.delete()
+end, { desc = 'Close buffer' })
+vim.keymap.set('n', '<leader>sj', function()
+  require('telescope.builtin').jumplist()
+end, { desc = 'Recent locations' })
+vim.keymap.set('n', '<leader>sm', function()
+  require('telescope.builtin').marks()
+end, { desc = 'Marks' })

@@ -89,6 +89,9 @@ function Watcher:start()
   end
 
   logger.debug("[WATCHER] Watching git dir: " .. self.git_dir)
+  if self.fs_event_handler:is_closing() then
+    self.fs_event_handler = assert(vim.uv.new_fs_event())
+  end
   self.running = true
   self.fs_event_handler:start(self.git_dir, {}, self:fs_event_callback())
   return self
@@ -103,10 +106,12 @@ function Watcher:stop()
   logger.debug("[WATCHER] Stopped watching git dir: " .. self.git_dir)
   self.running = false
   self.fs_event_handler:stop()
+  self.fs_event_handler:close()
   return self
 end
 
 local WATCH_IGNORE = {
+  ["neogit-changelists.json"] = true,
   index = true,
   ORIG_HEAD = true,
   FETCH_HEAD = true,
@@ -118,7 +123,7 @@ function Watcher:fs_event_callback()
     200,
     a.void(util.throttle_by_id(function(info)
       logger.debug(info)
-      self:dispatch_refresh()
+      if self.running then self:dispatch_refresh() end
     end, true))
   )
 

@@ -76,6 +76,11 @@ end
 ---   `refactor_reference`, `refactor_output_statement` and `refactor_scope`)
 ---@param opts refactor.debug.print_var.UserOpts?
 function M.print_var(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring.debug'.debug_operatorfunc"
+    last_debug = function(mode) require("refactoring.zig").apply("print_var", mode) end
+    return "g@"
+  end
   local config = require("refactoring.config").get_config(0, {
     debug = {
       markers = opts and { print_var = opts.marker },
@@ -96,6 +101,11 @@ M._last_view = nil ---@type vim.fn.winsaveview.ret|nil
 ---   - Tree-sitter parser and queries (`refactor_comment`)
 ---@param opts refactor.debug.cleanup.UserOpts?
 function M.cleanup(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring.debug'.debug_operatorfunc"
+    last_debug = function(mode) require("refactoring.zig").apply("cleanup", mode) end
+    return "g@"
+  end
   local config = require("refactoring.config").get_config(0, {
     debug = {
       markers = opts and opts.markers,
@@ -117,6 +127,11 @@ end
 ---   `refactor_output_statement`)
 ---@param opts refactor.debug.print_loc.UserOpts?
 function M.print_loc(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring.debug'.debug_operatorfunc"
+    last_debug = function(mode) require("refactoring.zig").apply("print_loc", mode) end
+    return "g@l"
+  end
   local config = require("refactoring.config").get_config(0, {
     debug = {
       markers = opts and { print_loc = opts.marker },
@@ -137,6 +152,11 @@ end
 ---   `refactor_output_statement`)
 ---@param opts refactor.debug.print_exp.UserOpts?
 function M.print_exp(opts)
+  if vim.bo.filetype == "zig" then
+    vim.o.operatorfunc = "v:lua.require'refactoring.debug'.debug_operatorfunc"
+    last_debug = function(mode) require("refactoring.zig").apply("print_exp", mode) end
+    return "g@"
+  end
   local config = require("refactoring.config").get_config(0, {
     debug = {
       markers = opts and { print_exp = opts.marker },

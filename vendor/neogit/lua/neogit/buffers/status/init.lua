@@ -181,6 +181,8 @@ function M:open(kind)
         [popups.mapping_for("WorktreePopup")]   = self:_action("v_worktree_popup"),
       },
       n = {
+        ["<leader>gm"] = function() require('neogit.changelists').menu(self, true) end,
+        ["<leader>gL"] = function() require('neogit.changelists').menu(self, false) end,
         [mappings["Command"]]                   = self:_action("n_command"),
         [mappings["OpenTree"]]                  = self:_action("n_open_tree"),
         [mappings["MoveDown"]]                  = self:_action("n_down"),
@@ -284,6 +286,7 @@ function M:close()
     self.view_state = self.buffer:save_view()
 
     logger.debug("[STATUS] Closing Buffer")
+    Watcher.instance(self.root):unregister(self)
     self.buffer:close()
     self.buffer = nil
   end
@@ -343,7 +346,7 @@ function M:redraw(cursor, view)
 
   logger.debug("[STATUS] Rendering UI")
   self.buffer:call(function()
-    self.buffer.ui:render(unpack(ui.Status(git.repo.state, self.config)))
+    self.buffer.ui:render(unpack(ui.Status(git.repo.state, self.config, self.root)))
   end)
 
   if self.fold_state and self.buffer then

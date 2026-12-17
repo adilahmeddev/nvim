@@ -24,6 +24,7 @@ function M.apply_text_edits(text_edits_by_buf)
       api.nvim_buf_set_text(buf, srow, scol, erow, ecol, text_edit.lines)
     end
   end
+  api.nvim_exec_autocmds("User", { pattern = "RefactoringApplied" })
 end
 
 ---@type async fun(opts: table): string

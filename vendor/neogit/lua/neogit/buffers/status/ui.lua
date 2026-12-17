@@ -174,7 +174,7 @@ local Section = Component.new(function(props)
     foldable = true,
     folded = props.folded,
     section = props.name,
-    id = props.name,
+    id = props.id or props.name,
   })
 end)
 
@@ -187,7 +187,7 @@ local SequencerSection = Component.new(function(props)
     foldable = true,
     folded = props.folded,
     section = props.name,
-    id = props.name,
+    id = props.id or props.name,
   })
 end)
 
@@ -206,7 +206,7 @@ local RebaseSection = Component.new(function(props)
     foldable = true,
     folded = props.folded,
     section = props.name,
-    id = props.name,
+    id = props.id or props.name,
   })
 end)
 
@@ -597,11 +597,39 @@ local BisectDetailsSection = Component.new(function(props)
     folded = props.folded,
     section = props.name,
     yankable = props.commit.oid,
-    id = props.name,
+    id = props.id or props.name,
   })
 end)
 
-function M.Status(state, config)
+function M.Status(state, config, root)
+  local lists
+  if root then
+    lists = require("neogit.changelists").load(root)
+    lists:sync(state)
+  end
+  local function grouped(section, title, highlight)
+    local items = state[section].items
+    local function render(files, name)
+      return Section {
+        title = SectionTitle { title = name or title, highlight = highlight },
+        count = true,
+        render = SectionItemFile(section, config),
+        items = files,
+        folded = config.sections[section].folded,
+        name = section,
+        id = name and (section .. ":" .. name) or section,
+      }
+    end
+    if not lists or #lists.state.names == 1 then return render(items) end
+    local groups = {}
+    for _,name in ipairs(lists.state.names) do
+      local files = vim.tbl_filter(function(item) return lists.state.files[item.name] == name end, items)
+      if #files > 0 then
+        table.insert(groups, render(files, title .. " · " .. name .. (name == lists.state.active and " *" or "")))
+      end
+    end
+    return col(groups)
+  end
   -- stylua: ignore start
   local show_hint = not config.disable_hint
 
@@ -754,22 +782,8 @@ function M.Status(state, config)
           folded = config.sections.bisect.folded,
           name = "bisect",
         },
-        show_untracked and Section {
-          title = SectionTitle { title = "Untracked files", highlight = "NeogitUntrackedfiles" },
-          count = true,
-          render = SectionItemFile("untracked", config),
-          items = state.untracked.items,
-          folded = config.sections.untracked.folded,
-          name = "untracked",
-        },
-        show_unstaged and Section {
-          title = SectionTitle { title = "Unstaged changes", highlight = "NeogitUnstagedchanges" },
-          count = true,
-          render = SectionItemFile("unstaged", config),
-          items = state.unstaged.items,
-          folded = config.sections.unstaged.folded,
-          name = "unstaged",
-        },
+        show_untracked and grouped("untracked", "Untracked files", "NeogitUntrackedfiles"),
+        show_unstaged and grouped("unstaged", "Unstaged changes", "NeogitUnstagedchanges"),
         show_staged and Section {
           title = SectionTitle { title = "Staged changes", highlight = "NeogitStagedchanges" },
           count = true,

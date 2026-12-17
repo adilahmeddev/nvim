@@ -27,6 +27,21 @@ return {
     },
   },
   opts = {
+    event_handlers = {
+      {
+        event = 'file_moved',
+        handler = function(d)
+          Snacks.rename.on_rename_file(d.source, d.destination)
+        end,
+      },
+      {
+        event = 'file_renamed',
+        handler = function(d)
+          Snacks.rename.on_rename_file(d.source, d.destination)
+        end,
+      },
+    },
+
     filesystem = {
 
       hijack_netrw_behavior = 'open_current',

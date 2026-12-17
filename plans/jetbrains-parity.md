@@ -1,6 +1,6 @@
 # Neovim config: JetBrains parity plan
 
-Written 17 December 2026 against `master` at `c1f33b7`. Nothing in this plan has been applied yet. The gaps it leaves are picked up in [`plugin-gaps/`](plugin-gaps/README.md).
+Written 17 December 2026 against `master` at `c1f33b7`. The implementation and test results are tracked in [implementation.md](implementation.md). The gaps it leaves are picked up in [`plugin-gaps/`](plugin-gaps/README.md).
 
 ## Where the config stands
 
@@ -432,7 +432,7 @@ Use two layers: leader mappings that work on every OS and terminal, and a small 
 
 | Action | JetBrains: Windows and Linux · macOS | Neovim | State |
 | --- | --- | --- | --- |
-| Search Everywhere, Go to File | Double Shift, Ctrl+Shift+N · ⌘⇧O | `<leader>sf` | Exists |
+| Search Everywhere, Go to File | Double Shift, Ctrl+Shift+N · ⌘⇧O | `<leader>se`, `<leader>sf` | Implemented |
 | Go to Class | Ctrl+N · ⌘O | `<leader>sc` | Add |
 | Go to Symbol | Ctrl+Alt+Shift+N · ⌘⌥O | `gW` | Exists |
 | Find Action | Ctrl+Shift+A · ⌘⇧A | `<leader>sa`; `<leader>sk` for keymaps | Add |
@@ -573,16 +573,16 @@ nmap gri <Action>(GotoImplementation)
 
 Do the steps in this order; each leaves the config working. The plan adds 15 plugin repositories, switches on two that your files already name (quicker.nvim and friendly-snippets), and removes two.
 
-- [ ] Cleanup items 1 to 7, then the smaller tidying. Restart and run `:checkhealth` and `:Lazy` to confirm nothing regressed.
-- [ ] Step 0: set `have_nerd_font`, add `icons.lua`, fix the `.mn` filetype in the Moon setup script.
-- [ ] Phase 1: `trouble.lua`, `chrome.lua`, the mini.nvim lines.
-- [ ] Keymap: the three mappings, the which-key groups, `lua/jetbrains.lua`, and the Ghostty `unbind` lines.
-- [ ] Phase 2: rewrite `refactoring.lua`, add the `LspAttach` lines and the neo-tree handlers, enable friendly-snippets.
-- [ ] Language servers: add `kotlin_lsp` and `tsc`, the gopls and zls settings, and the Mason tools.
-- [ ] Phase 3: replace `debug.lua`, add `run.lua`, re-enable `debug.lua` in `lua/lazy-plugins.lua`.
-- [ ] Phase 4: `git.lua`.
-- [ ] Mirror the leader layer into `~/.ideavimrc`.
-- [ ] Move to Neovim 0.13.
+- [x] Cleanup items 1 to 7, then the smaller tidying. Restart and run `:checkhealth` and `:Lazy` to confirm nothing regressed.
+- [x] Step 0: set `have_nerd_font`, add `icons.lua`, fix the `.mn` filetype in the Moon setup script.
+- [x] Phase 1: `trouble.lua`, `chrome.lua`, the mini.nvim lines.
+- [x] Add the three mappings, which-key groups and `lua/jetbrains.lua`. Provide [Ghostty unbindings for Linux](../extras/ghostty.conf).
+- [x] Phase 2: rewrite `refactoring.lua`, add the `LspAttach` lines and the neo-tree handlers, enable friendly-snippets.
+- [x] Language servers: add `kotlin_lsp` and `tsc`, the gopls and zls settings, and the Mason tools.
+- [x] Phase 3: replace `debug.lua`, add `run.lua`, re-enable `debug.lua` in `lua/lazy-plugins.lua`.
+- [x] Phase 4: `git.lua`.
+- [x] Mirror the leader layer into `~/.ideavimrc`.
+- [x] Move to Neovim 0.13.
 
 ### Moving to Neovim 0.13
 
@@ -594,7 +594,7 @@ Neovim 0.13.0 was tagged on 9 December 2026; this plan targets the 0.12 your con
 
 ### How this was checked
 
-Plugin status, requirements and option names were read from each project’s repository on 17 December 2026, and Neovim behaviour from the 0.12.7 and 0.13.0 docs. The Lua snippets parse cleanly but were not run inside Neovim, so expect small adjustments on first load.
+Plugin status, requirements and option names were read from each project’s repository on 17 December 2026, and Neovim behaviour from the 0.12.7 and 0.13.0 docs. The snippets are the original proposal. See [implementation.md](implementation.md) for the running configuration and limitations.
 
 ## Sources
 

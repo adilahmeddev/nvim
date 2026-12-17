@@ -4,5 +4,4 @@ test.sh
 nvim
 
 spell/
-lazy-lock.json
 log_file.txt

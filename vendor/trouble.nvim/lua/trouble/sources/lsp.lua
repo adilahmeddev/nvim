@@ -1,3 +1,4 @@
+-- Modified locally for grouped Find Usages.
 local Cache = require("trouble.cache")
 local Config = require("trouble.config")
 local Filter = require("trouble.filter")
@@ -115,6 +116,11 @@ for _, mode in ipairs({ "definitions", "references", "implementations", "type_de
   }
 end
 
+M.config.modes.lsp_references.auto_jump = false
+M.config.modes.lsp_references.keys = {
+  ['<C-u>'] = { action = require('trouble.usages').cycle, desc = 'Cycle all, writes and reads' },
+}
+
 ---@class trouble.lsp.Response<R,P>: {client: vim.lsp.Client, result: R, err: lsp.ResponseError, params: P}
 
 ---@param method string
@@ -197,7 +203,8 @@ function M.get_locations(method, cb, ctx, opts)
     function(results)
       local items = {} ---@type trouble.Item[]
       for _, resp in ipairs(results) do
-        vim.list_extend(items, M.get_items(resp.client, resp.result, ctx.opts.params))
+        local refs = method == 'textDocument/references' and ctx.opts.mode == 'lsp_references'
+        vim.list_extend(items, refs and M.locations_to_items(resp.client, resp.result) or M.get_items(resp.client, resp.result, ctx.opts.params))
       end
       Cache.locations[id] = items
       cb(items)

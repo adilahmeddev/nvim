@@ -1,3 +1,5 @@
+See the [JetBrains keymap, requirements and verification guide](plans/implementation.md) for the current configuration.
+
 # kickstart-modular.nvim
 
 ## Introduction

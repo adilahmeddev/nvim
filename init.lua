@@ -92,13 +92,16 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
 require 'options'
 
 -- [[ Basic Keymaps ]]
 require 'keymaps'
+require 'jetbrains'
+vim.cmd.packadd 'nvim.undotree'
+vim.cmd.packadd 'nvim.difftool'
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 require 'lazy-bootstrap'
@@ -106,7 +109,6 @@ require 'lazy-bootstrap'
 -- [[ Configure and install plugins ]]
 require 'lazy-plugins'
 
-require 'custom.plugins.init'
 local function dump_keymaps(path)
   path = path or vim.fn.expand '~/nvim-keymaps.txt'
   local modes = { 'n', 'i', 'v', 'x', 's', 'o', 'c', 't', 'l' }

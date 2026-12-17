@@ -82,3 +82,8 @@ vim.o.winborder = 'bold'
 vim.o.confirm = true
 
 -- vim: ts=2 sts=2 sw=2 et
+
+-- Keep expand('%:p') consistent with Neovim's forward-slash buffer paths.
+if vim.fn.has 'win32' == 1 then
+  vim.opt.shellslash = true
+end

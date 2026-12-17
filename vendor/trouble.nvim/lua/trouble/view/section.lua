@@ -1,3 +1,4 @@
+-- Modified locally for grouped Find Usages.
 local Filter = require("trouble.filter")
 local Main = require("trouble.view.main")
 local Preview = require("trouble.view.preview")
@@ -72,6 +73,9 @@ function M:refresh(opts)
         self.node = Tree.build(items, self.section)
         if not (opts and opts.update == false) then
           self:update()
+        end
+        if self.opts.mode == 'lsp_references' then
+          require('trouble.usages').classify(self, items, main)
         end
         resolve(self)
       end, ctx)
