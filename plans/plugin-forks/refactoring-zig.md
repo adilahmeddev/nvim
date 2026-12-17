@@ -1,7 +1,7 @@
 # refactoring.nvim: Zig support
 
 - **Upstream:** [ThePrimeagen/refactoring.nvim](https://github.com/ThePrimeagen/refactoring.nvim), MIT, last commit 24 November 2026
-- **Route:** add Zig in this config first, then open an upstream PR. Fork only if the plugin's Lua core has to change
+- **Route:** add Zig in this config. Fork as `adilahmeddev/refactoring.nvim` only if the plugin's Lua core has to change
 - **Parity plan:** Phase 2 and the Language servers table
 
 ## Gap
@@ -10,7 +10,7 @@ refactoring.nvim lists C, C#, C++, Go, Java, JavaScript and TypeScript, Kotlin, 
 
 zls does not fill the hole. Its `refactor` code actions are conversions between string literals and multiline strings. The rest are quick fixes: discard an unused value, remove a pointless discard, fix a variable that is never mutated, rename a function to camelCase, and organize imports. There is no extract or inline.
 
-Upstream's own process for a new language is to add the tree-sitter queries and code-generation functions to your local config, use them daily, then open a PR. That is why this starts in the config and not in a fork.
+The plugin is built to take a new language from outside its own repository: it reads tree-sitter queries from the config's `queries/<lang>/` directory and code-generation functions from its setup options. Zig support can therefore live in this repo, with no fork to keep rebased, unless the language-agnostic Lua turns out to need changing.
 
 ## Expected behaviour
 

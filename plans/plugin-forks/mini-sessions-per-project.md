@@ -10,7 +10,7 @@ The IDE reopens a project with the files and layout you left. Nothing has to be 
 
 mini.sessions is explicit that it does not do this. Its help says there is no automated new session creation and that `MiniSessions.write()` is called manually. Its `autoread` option reads the local session if the working directory has one and otherwise the most recently written global session. So with `autoread` on, opening Neovim in a project that has no session of its own restores a different project's files.
 
-The module's author chose this on purpose, so it is not a change to push upstream. Everything needed is exposed, which is why this is configuration and not a fork.
+The module's author chose this on purpose. Everything needed to build the behaviour on top is exposed, which is why this is configuration and not a fork.
 
 ## Expected behaviour
 
