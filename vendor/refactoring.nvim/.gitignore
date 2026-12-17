@@ -1,0 +1,6 @@
+.ccls-cache/
+.luarc.json
+.nvim.lua
+deps/
+doc/tags
+.gradle/
