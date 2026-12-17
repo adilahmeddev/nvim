@@ -19,7 +19,7 @@ Listed in the order to do them: what blocks daily work first, the largest and le
 | 7 | [mini-sessions-per-project.md](mini-sessions-per-project.md) | nvim-mini/mini.nvim | Sessions are never created automatically, and autoread can restore another project's session | Config, no fork |
 | 8 | [neogit-changelists.md](neogit-changelists.md) | NeogitOrg/neogit | No named changelists | Fork |
 
-Three of the eight do not need a fork. They are here because the expected behaviour still needs pinning down, and because a fork is the fallback if the plugin's extension points turn out not to be enough.
+Four of the eight (2, 3, 5 and 7) do not start as forks. They are here because the expected behaviour still needs pinning down, and because a fork is the fallback if the plugin's extension points turn out not to be enough.
 
 ## Rules for every fork
 
