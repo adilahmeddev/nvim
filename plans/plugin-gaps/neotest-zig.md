@@ -1,7 +1,7 @@
 # neotest-zig: a working Zig test adapter
 
 - **Upstream:** [lawrence-laz/neotest-zig](https://github.com/lawrence-laz/neotest-zig), MIT, last commit 16 March 2025
-- **Route:** fork as `adilahmeddev/neotest-zig`
+- **Route:** vendored at `vendor/neotest-zig/`, unmodified upstream `de63f3b` so far
 - **Parity plan:** Phase 3, where Zig tests currently fall back to an overseer task
 
 ## Gap

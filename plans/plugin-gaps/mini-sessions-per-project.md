@@ -1,7 +1,7 @@
 # mini.sessions: one automatic session per project
 
 - **Upstream:** [nvim-mini/mini.nvim](https://github.com/nvim-mini/mini.nvim), MIT, last commit 17 December 2026
-- **Route:** configuration in this repo, using `MiniSessions.write`, `MiniSessions.read` and the module's hooks. No fork
+- **Route:** configuration in this repo, using `MiniSessions.write`, `MiniSessions.read` and the module's hooks. Nothing vendored
 - **Parity plan:** Phase 1, "Reopen project as you left it"
 
 ## Gap
@@ -10,7 +10,7 @@ The IDE reopens a project with the files and layout you left. Nothing has to be 
 
 mini.sessions is explicit that it does not do this. Its help says there is no automated new session creation and that `MiniSessions.write()` is called manually. Its `autoread` option reads the local session if the working directory has one and otherwise the most recently written global session. So with `autoread` on, opening Neovim in a project that has no session of its own restores a different project's files.
 
-The module's author chose this on purpose. Everything needed to build the behaviour on top is exposed, which is why this is configuration and not a fork.
+The module's author chose this on purpose. Everything needed to build the behaviour on top is exposed, which is why this is configuration and not a vendored copy.
 
 ## Expected behaviour
 

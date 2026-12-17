@@ -1,7 +1,7 @@
 # neogit: named changelists
 
 - **Upstream:** [NeogitOrg/neogit](https://github.com/NeogitOrg/neogit), MIT, last commit 14 December 2026
-- **Route:** fork as `adilahmeddev/neogit`
+- **Route:** vendored at `vendor/neogit/`, unmodified upstream `d2e984a` so far
 - **Parity plan:** "Changelists" under what will not match
 
 This is the largest gap in the set and the one most likely to be dropped. Do it last, and decide then whether the git index and stash are enough.

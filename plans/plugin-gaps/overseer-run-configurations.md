@@ -1,7 +1,7 @@
 # overseer.nvim: a current run configuration
 
 - **Upstream:** [stevearc/overseer.nvim](https://github.com/stevearc/overseer.nvim), MIT, last commit 13 December 2026
-- **Route:** a module in this config built on overseer's API first. Fork as `adilahmeddev/overseer.nvim` only if persistence or the task list needs a hook overseer does not expose
+- **Route:** a module in this config built on overseer's API. Vendor overseer only if persistence or the task list needs a hook it does not expose
 - **Parity plan:** Phase 3, "Re-run last configuration" under Gaps
 
 ## Gap

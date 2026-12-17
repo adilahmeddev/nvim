@@ -1,7 +1,7 @@
 # trouble.nvim: Find Usages grouped by usage type
 
 - **Upstream:** [folke/trouble.nvim](https://github.com/folke/trouble.nvim), Apache 2.0, last commit 8 December 2026
-- **Route:** fork as `adilahmeddev/trouble.nvim`
+- **Route:** vendored at `vendor/trouble.nvim/`, unmodified upstream `2013559` so far
 - **Parity plan:** Phase 1, and "Find Usages grouped by read, write, import" under what will not match
 
 ## Gap

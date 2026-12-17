@@ -1,7 +1,7 @@
 # neotest-kotlin: JUnit and kotlin.test
 
 - **Upstream:** [codymikol/neotest-kotlin](https://github.com/codymikol/neotest-kotlin), MIT-style licence, last commit 13 December 2026
-- **Route:** fork as `adilahmeddev/neotest-kotlin`. Upstream is active and lists JUnit on its roadmap, so check what it has shipped before starting
+- **Route:** vendored at `vendor/neotest-kotlin/`, unmodified upstream `915637e` so far. Upstream is active and lists JUnit on its roadmap, so check what it has shipped, and refresh the copy, before starting
 - **Parity plan:** Phase 3, where Kotlin tests currently run as Gradle tasks through overseer
 
 ## Gap

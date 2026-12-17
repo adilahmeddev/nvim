@@ -1,6 +1,6 @@
 # Neovim config: JetBrains parity plan
 
-Written 17 December 2026 against `master` at `c1f33b7`. Nothing in this plan has been applied yet. The gaps it leaves are picked up in [`plugin-forks/`](plugin-forks/README.md).
+Written 17 December 2026 against `master` at `c1f33b7`. Nothing in this plan has been applied yet. The gaps it leaves are picked up in [`plugin-gaps/`](plugin-gaps/README.md).
 
 ## Where the config stands
 
@@ -113,7 +113,7 @@ Four new plugins and four mini.nvim modules cover the Project, Structure, Proble
 | JetBrains feature | Use | Change |
 | --- | --- | --- |
 | Go to File, Class, Symbol, Action; Recent Files | telescope (installed) | Mappings only. Class is `lsp_dynamic_workspace_symbols` with a `symbols` filter, Action is `commands`, Recent Files is `oldfiles { only_cwd = true }` |
-| Search Everywhere | telescope `find_files` on `<leader>sf` | Double Shift cannot be mapped: a terminal does not report a lone modifier tap |
+| Search Everywhere | telescope `find_files` on `<leader>sf` | A leader mapping. The IDE's Double Shift is deliberately not carried over |
 | Project window | neo-tree (installed) | Add a docked toggle, `Neotree toggle left reveal`; keep the float on `\` |
 | Structure, Problems, Find Usages, TODO, Call Hierarchy | [trouble.nvim](https://github.com/folke/trouble.nvim) | New `lua/custom/plugins/trouble.lua`. One plugin, five panels; `Trouble todo` reads the todo-comments you already load |
 | Navigation bar (breadcrumbs) | [dropbar.nvim](https://github.com/Bekaboo/dropbar.nvim) | New file; needs Neovim 0.11 or later |

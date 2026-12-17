@@ -1,7 +1,7 @@
 # telescope.nvim: Search Everywhere
 
 - **Upstream:** [nvim-telescope/telescope.nvim](https://github.com/nvim-telescope/telescope.nvim), MIT, last commit 8 November 2026
-- **Route:** a telescope extension in its own repository, registered through `telescope.register_extension`. No fork of telescope unless a picker needs something the extension API does not give
+- **Route:** a telescope extension inside this config, under `lua/telescope/_extensions/`, registered through `telescope.register_extension`. telescope itself stays as shipped unless a picker needs something the extension API does not give
 - **Parity plan:** Phase 1 and the keymap table, where Search Everywhere currently means `<leader>sf`
 
 ## Gap
@@ -25,6 +25,6 @@ telescope has one picker per source: `find_files`, `oldfiles`, `buffers`, `lsp_d
 
 ## Not in scope
 
-- The Double Shift trigger. A terminal cannot send it.
+- A Double Shift trigger. The IDE's shortcut is deliberately not carried over.
 - Text search. That stays on `<leader>sg`.
 - Searching IDE-style settings or git history.
