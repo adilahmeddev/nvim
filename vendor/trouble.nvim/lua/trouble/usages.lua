@@ -47,7 +47,7 @@ function M.render(section)
   end
   local config = vim.tbl_extend("force", {}, section.section)
   if section.group_usages then
-    config.groups = { { fields = { "usage" }, format = "{usage} {count}" }, unpack(config.groups) }
+    config.groups = { { fields = { "usage" }, format = "{usage:Title} {count:Number}" }, unpack(config.groups) }
   end
   section.items = items
   section.node = require("trouble.tree").build(items, config)

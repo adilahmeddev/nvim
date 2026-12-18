@@ -1,21 +1,24 @@
 local M = {}
 local filters = { 'All', 'Files', 'Classes', 'Symbols', 'Actions' }
+local ns = vim.api.nvim_create_namespace 'everywhere'
+local kinds = { Recent = 'Comment', Files = 'Directory', Classes = 'Type', Symbols = 'Function', Actions = 'Special' }
+local function display(entry)
+  local item = entry.value
+  return ('[%-7s] %s'):format(item.kind, item.label), { { { 0, 9 }, kinds[item.kind] } }
+end
 local classes = { [5] = true, [10] = true, [11] = true, [23] = true }
 local function symbols(list, results, encoding)
   for _, s in ipairs(results or {}) do
     local loc = s.location
     if loc and loc.range then
-      table.insert(
-        list,
-        {
-          kind = classes[s.kind] and 'Classes' or 'Symbols',
-          label = s.name,
-          filename = vim.uri_to_fname(loc.uri),
-          lnum = loc.range.start.line + 1,
-          location = loc,
-          encoding = encoding,
-        }
-      )
+      table.insert(list, {
+        kind = classes[s.kind] and 'Classes' or 'Symbols',
+        label = s.name,
+        filename = vim.uri_to_fname(loc.uri),
+        lnum = loc.range.start.line + 1,
+        location = loc,
+        encoding = encoding,
+      })
     end
   end
 end
@@ -35,10 +38,7 @@ function M.collect(data, prompt, filter)
       end
       seen[item.filename] = true
     end
-    table.insert(
-      rows,
-      { value = item, ordinal = item.label, display = ('[%-7s] %s'):format(item.kind, item.label), filename = item.filename, lnum = item.lnum or 1, col = 1 }
-    )
+    table.insert(rows, { value = item, ordinal = item.label, display = display, filename = item.filename, lnum = item.lnum or 1, col = 1 })
   end
   for _, v in ipairs(data.recent) do
     add(v)
@@ -80,7 +80,7 @@ local function open()
   end
   for _, map in ipairs(vim.list_extend(vim.api.nvim_get_keymap 'n', vim.api.nvim_buf_get_keymap(buf, 'n'))) do
     if map.desc then
-      table.insert(data.actions, { kind = 'Actions', label = map.desc .. '  ' .. map.lhs, keys = map.lhs })
+      table.insert(data.actions, { kind = 'Actions', description = map.desc, label = map.desc .. '  ' .. map.lhs, keys = map.lhs })
     end
   end
   local function refresh()
@@ -122,7 +122,12 @@ local function open()
   local preview = previewers.new_buffer_previewer {
     define_preview = function(self, entry)
       if not entry.filename then
-        vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, { entry.value.label })
+        local item, preview_buf = entry.value, self.state.bufnr
+        local heading = item.command and 'Command' or 'Key mapping'
+        local action = item.command and ':' .. item.command or item.keys
+        vim.api.nvim_buf_set_lines(preview_buf, 0, -1, false, { heading, '', action, '', item.description or '' })
+        vim.hl.range(preview_buf, ns, 'Title', { 0, 0 }, { 0, #heading })
+        vim.hl.range(preview_buf, ns, item.command and 'Function' or 'Special', { 2, 0 }, { 2, #action })
         return
       end
       local win = self.state.winid

@@ -233,19 +233,27 @@ function M.apply(action, mode)
   local chunk = src:sub(a + 1, b)
   a = a + #chunk:match "^%s*"
   b = b - #chunk:match "%s*$"
-  local name = action:find "extract" and vim.fn.input "Name: " or nil
-  if name and not name:match "^[_%a][_%w]*$" then return end
-  local ok, out = pcall(M.transform, src, a, b, action, name, function(n)
-    return hover(buf, n)
-  end)
-  if not ok then return vim.notify(out, vim.log.levels.WARN) end
-  local cwd = vim.fs.root(buf, "build.zig") or vim.uv.cwd()
-  for _, cmd in ipairs { { "zig", "fmt", "--stdin" }, { "zig", "ast-check" } } do
-    local r = vim.system(cmd, { cwd = cwd, stdin = out, text = true }):wait()
-    if r.code ~= 0 then return vim.notify(r.stderr, vim.log.levels.ERROR) end
-    if cmd[2] == "fmt" then out = r.stdout end
+  local tick = api.nvim_buf_get_changedtick(buf)
+  local function apply(name)
+    if not api.nvim_buf_is_valid(buf) or api.nvim_buf_get_changedtick(buf) ~= tick then
+      return vim.notify("Source changed during refactoring", vim.log.levels.WARN)
+    end
+    local ok, out = pcall(M.transform, src, a, b, action, name, function(n)
+      return hover(buf, n)
+    end)
+    if not ok then return vim.notify(out, vim.log.levels.WARN) end
+    local cwd = vim.fs.root(buf, "build.zig") or vim.uv.cwd()
+    for _, cmd in ipairs { { "zig", "fmt", "--stdin" }, { "zig", "ast-check" } } do
+      local r = vim.system(cmd, { cwd = cwd, stdin = out, text = true }):wait()
+      if r.code ~= 0 then return vim.notify(r.stderr, vim.log.levels.ERROR) end
+      if cmd[2] == "fmt" then out = r.stdout end
+    end
+    api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(out:gsub("\n$", ""), "\n"))
+    api.nvim_exec_autocmds("User", { pattern = "RefactoringApplied" })
   end
-  api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(out:gsub("\n$", ""), "\n"))
-  api.nvim_exec_autocmds("User", { pattern = "RefactoringApplied" })
+  if not action:find "extract" then return apply() end
+  vim.ui.input({ prompt = action == "extract_var" and "Variable name" or "Function name" }, function(name)
+    if name and name:match "^[_%a][_%w]*$" then apply(name) end
+  end)
 end
 return M

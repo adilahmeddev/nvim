@@ -273,35 +273,40 @@ end
 function M:preview(title)
   self.title = title
   local files = self:changes()
-  local lines = { self.conflict and "Conflict · q to close" or "Enter to apply · q to cancel", unpack(self.notes) }
+  local lines, headers = {}, {}
+  for _, note in ipairs(self.notes) do
+    vim.list_extend(lines, vim.split(note, "\n"))
+  end
+  local notes = #lines
   for _, d in ipairs(files) do
-    table.insert(lines, "--- " .. d.path)
-    table.insert(lines, "+++ " .. d.path)
+    table.insert(headers, #lines + 1)
+    local path = vim.fn.fnamemodify(d.path, ":.")
+    table.insert(lines, "--- " .. path)
+    table.insert(lines, "+++ " .. path)
     vim.list_extend(lines, vim.split(vim.text.diff(d.src .. "\n", d.after .. "\n", { ctxlen = 3 }), "\n"))
   end
-  vim.cmd "botright new"
-  local buf = api.nvim_get_current_buf()
-  vim.bo.buftype = "nofile"
-  vim.bo.bufhidden = "wipe"
-  vim.bo.swapfile = false
-  vim.bo.filetype = "diff"
-  api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-  vim.bo.modifiable = false
-  local function close()
-    api.nvim_buf_delete(buf, { force = true })
+  if #files == 0 then table.insert(lines, "No changes") end
+  local function apply(panel)
+    local function accept()
+      panel:close()
+      self:apply(files)
+    end
+    if self.widen then
+      vim.ui.select({ "Cancel", "Widen and apply" }, { prompt = "Widen visibility as shown?" }, M.guard(function(_, i)
+        if i == 2 and api.nvim_win_is_valid(panel.win) then accept() end
+      end))
+    else
+      accept()
+    end
   end
-  vim.keymap.set("n", "q", close, { buffer = buf })
-  if not self.conflict then
-    vim.keymap.set(
-      "n",
-      "<CR>",
-      M.guard(function()
-        if self.widen and vim.fn.confirm("Widen visibility as shown?", "&Cancel\n&Widen", 1) ~= 2 then return end
-        close()
-        self:apply(files)
-      end),
-      { buffer = buf }
-    )
-  end
+  return require("custom.panel").diff {
+    title = self.conflict and title .. " · Conflict" or title,
+    detail = ("%d file%s"):format(#files, #files == 1 and "" or "s"),
+    lines = lines,
+    files = headers,
+    notes = notes,
+    conflict = self.conflict,
+    apply = not self.conflict and #files > 0 and M.guard(apply) or nil,
+  }
 end
 return M

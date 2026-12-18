@@ -64,6 +64,18 @@ return {
         extensions = {
           ['ui-select'] = {
             require('telescope.themes').get_dropdown(),
+            specific_opts = {
+              workspace = {
+                make_display = function()
+                  return function(entry)
+                    local text = entry.ordinal
+                    local split = text:find(' · ', 1, true)
+                    if not split then return text end
+                    return text, { { { 0, split - 1 }, 'Special' } }
+                  end
+                end,
+              },
+            },
           },
         },
       }

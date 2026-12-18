@@ -207,6 +207,15 @@ function M.menu(view, move)
       view:dispatch_refresh()
     end
   end
+  local function list_picker(prompt)
+    return {
+      prompt = prompt,
+      kind = "workspace",
+      format_item = function(name)
+        return name == s.active and "Active · " .. name or name
+      end,
+    }
+  end
   if move then
     if not item or not s.files[item.name] then
       return vim.notify("Select a changed file")
@@ -216,7 +225,7 @@ function M.menu(view, move)
     end
     vim.ui.select(
       { "New changelist…", unpack(s.names) },
-      { prompt = "Move " .. item.name },
+      list_picker("Move " .. item.name),
       function(name, i)
         if i == 1 then
           vim.ui.input(
@@ -263,7 +272,7 @@ function M.menu(view, move)
           end)
         )
       end
-      vim.ui.select(s.names, { prompt = action }, function(name)
+      vim.ui.select(s.names, list_picker(action), function(name)
         if action == "Rename" and name then
           return vim.ui.input(
             { prompt = "Rename: ", default = name },

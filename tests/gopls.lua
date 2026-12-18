@@ -32,8 +32,10 @@ end, view.sections[1].items)
 print('Usage classes', vim.inspect(kinds))
 require('trouble').close 'lsp_references'
 assert(#files == 2, vim.inspect(w.notes))
-w:preview 'Change signature'
-assert(vim.bo.filetype == 'diff')
+S.run()
+assert(vim.bo.filetype == 'refactor_signature')
+vim.api.nvim_feedkeys(vim.keycode 'J<CR>', 'x', false)
+assert(vim.bo.filetype == 'diff' and W.source(0):find('Sum(3, 2)', 1, true))
 vim.api.nvim_feedkeys('q', 'x', false)
 assert(not vim.bo.modified)
 w.title = 'Signature'

@@ -93,27 +93,17 @@ local function key_for(raw, lang)
   if lang == "rust" then raw = raw:gsub("^mut%s+", "") end
   return raw:match "^([%w_]+)"
 end
-function M.parse(lines, sig)
-  local args, seen = {}, {}
-  for i = 1, #lines - 1 do
-    local index, value = lines[i]:match "^%s*%[(%d+)%]%s*(.+)$"
-    index = tonumber(index)
-    value = value or lines[i]
-    local raw, expr = value:match "^(.-)%s+=>%s+(.+)$"
-    raw = raw or value
-    local old = index and sig.args[index]
-    assert(old or (not index and expr), "New parameters need a caller expression after =>")
-    assert(not index or not seen[index], "Duplicate parameter number")
-    if index then seen[index] = true end
-    local key = old and old.raw == raw and old.key or key_for(raw, sig.d.lang)
+local function validate(args, sig)
+  local seen = {}
+  for _, arg in ipairs(args) do
+    local old = sig.args[arg.index]
+    local key = old and old.raw == arg.raw and old.key or key_for(arg.raw, sig.d.lang)
     assert(key and not seen[key], "Invalid or duplicate name")
-    seen[key] = true
-    table.insert(args, { raw = raw, key = key, index = index, expr = expr })
+    seen[key], arg.key = true, key
   end
   for i, a in ipairs(sig.args) do
-    if a.locked then assert(args[i] and args[i].raw == a.raw, "Preserve receivers and variadic parameters") end
+    if a.locked then assert(args[i] and args[i].index == i and args[i].raw == a.raw, "Preserve receivers and variadic parameters") end
   end
-  return args, assert(lines[#lines]:match "^Return:%s*(.*)$", "Keep the Return line last")
 end
 function M.reorder(old, new, values, notes, where, named)
   local result, by_name, used = {}, {}, {}
@@ -261,33 +251,11 @@ function M.run()
     local def = assert(w:request(w.doc, w.node, "definition")[1], "No function definition")
     sig = assert(M.describe(w:resolve(def)), "Select a function name")
   end
-  local lines = {}
-  for i, a in ipairs(sig.args) do
-    table.insert(lines, ("[%d] %s"):format(i, a.raw))
-  end
-  table.insert(lines, "Return: " .. sig.returns)
-  vim.cmd "botright new"
-  local buf = vim.api.nvim_get_current_buf()
-  vim.bo.buftype = "nofile"
-  vim.bo.bufhidden = "wipe"
-  vim.bo.swapfile = false
-  vim.wo.winbar =
-    "Change Signature · keep [id] when moving · add parameter => expression · Enter previews · q cancels"
-  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-  local function close()
-    vim.api.nvim_buf_delete(buf, { force = true })
-  end
-  vim.keymap.set("n", "q", close, { buffer = buf })
-  vim.keymap.set(
-    "n",
-    "<CR>",
-    W.guard(function()
-      local args, ret = M.parse(vim.api.nvim_buf_get_lines(buf, 0, -1, false), sig)
-      close()
-      M.plan(w, sig, args, ret)
-      w:preview "Change signature"
-    end),
-    { buffer = buf }
-  )
+  return require("refactoring.signature_panel").open(sig, W.guard(function(panel, args, ret)
+    validate(args, sig)
+    panel:close()
+    M.plan(w, sig, args, ret)
+    w:preview "Change signature"
+  end))
 end
 return M

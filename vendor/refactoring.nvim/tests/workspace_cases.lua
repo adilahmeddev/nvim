@@ -19,6 +19,13 @@ for lang, src in pairs(samples) do
     if d:text(n) == "sum" then sig = S.describe(d, n) end
   end)
   assert(sig and sig.args[1].key == "x" and sig.args[2].key == "y", lang .. vim.inspect(sig))
+  local panel = require("refactoring.signature_panel").open(sig, function() error("Unexpected preview") end)
+  assert(vim.bo[panel.buf].filetype == "refactor_signature")
+  local marks = vim.api.nvim_buf_get_extmarks(panel.buf, -1, 0, -1, { details = true })
+  assert(vim.iter(marks):any(function(mark)
+    return (mark[4].hl_group or ""):match("^@.*%." .. lang .. "$")
+  end), lang)
+  panel:close()
   local w = setmetatable({
     client = {
       supports_method = function()

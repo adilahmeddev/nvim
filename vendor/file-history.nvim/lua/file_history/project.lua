@@ -1,4 +1,5 @@
 local store = require 'file_history.store'
+local Panel = require 'custom.panel'
 local project = require 'custom.project'
 local M = {}
 local worker = vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2)) .. '/worker.lua'
@@ -75,66 +76,73 @@ local function show(c, scope)
   local function changes(row)
     local snap = store.snapshot(entries[row.i])
     local prev = store.snapshot(entries[row.i + 1])
-    local lines = { row.label }
+    local lines, headers = {}, {}
     for _, file in ipairs(row.files) do
+      table.insert(headers, #lines + 1)
       table.insert(lines, '--- ' .. file)
       table.insert(lines, '+++ ' .. file)
       vim.list_extend(lines, vim.split(vim.text.diff(content(c, prev.files[file]), content(c, snap.files[file]), { ctxlen = 3 }), '\n'))
     end
-    return lines
-  end
-  local function scratch(lines, ft)
-    vim.cmd 'botright new'
-    vim.bo.buftype = 'nofile'
-    vim.bo.bufhidden = 'wipe'
-    vim.bo.swapfile = false
-    vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
-    vim.bo.filetype = ft or 'diff'
-    vim.bo.modifiable = false
-    vim.keymap.set('n', 'q', '<cmd>close<cr>', { buffer = true })
+    if #lines == 0 then
+      table.insert(lines, 'No changes at this label')
+    end
+    return { title = 'Local History', detail = row.label:sub(1, 19), lines = lines, files = headers }
   end
   local function restore(row, pick)
     local target = store.snapshot(entries[row.i]).files
     local before = store.snapshot(entries[1]).files
     local files = store.changed(before, target, scope)
-    local function confirm(selected)
+    if #files == 0 then
+      return vim.notify 'No changes'
+    end
+    local selection = {}
+    local panel = Panel.open {
+      title = 'Revert files on disk',
+      detail = row.label:sub(1, 19),
+      ft = 'history_restore',
+      height = math.max(5, #files),
+      actions = { { 'Space', 'toggle' }, { 'y', 'revert checked files' } },
+    }
+    local function render()
+      local lines, groups = {}, {}
+      for i, file in ipairs(files) do
+        local action = not before[file] and 'Re-create' or not target[file] and 'Remove' or 'Overwrite'
+        groups[i] = ({ ['Re-create'] = 'Added', Remove = 'Removed', Overwrite = 'DiagnosticWarn' })[action]
+        lines[i] = ('  [%s]  %-11s%s'):format(selection[i] and 'x' or ' ', action, file)
+      end
+      panel:render(lines)
+      for i, group in ipairs(groups) do
+        panel:highlight(i, 2, 5, selection[i] and 'Special' or 'Comment')
+        panel:highlight(i, 7, 18, group)
+      end
+    end
+    for i in ipairs(files) do
+      selection[i] = not pick
+    end
+    render()
+    panel:map('<Space>', 'Toggle file', function()
+      local i = vim.api.nvim_win_get_cursor(panel.win)[1]
+      selection[i] = not selection[i]
+      render()
+    end)
+    panel:map('y', 'Confirm revert on disk', function()
+      local selected = {}
+      for i, file in ipairs(files) do
+        if selection[i] then
+          table.insert(selected, file)
+        end
+      end
       if #selected == 0 then
-        return vim.notify 'No changes'
-      end
-      local summary = {}
-      for _, file in ipairs(selected) do
-        table.insert(summary, (not before[file] and 'Re-create ' or not target[file] and 'Remove ' or 'Overwrite ') .. file)
-      end
-      if vim.fn.confirm(table.concat(summary, '\n'), '&Cancel\n&Revert', 1) ~= 2 then
-        return
+        return vim.notify 'Select files to revert'
       end
       local ok, err = pcall(store.restore, c, selected, before, target)
       if not ok then
         return vim.notify(err, vim.log.levels.ERROR)
       end
+      panel:close()
       M.record('Revert ' .. row.label:sub(1, 19))
       vim.cmd 'checktime'
-    end
-    if not pick then
-      return confirm(files)
-    end
-    local selection = {}
-    local function choose()
-      vim.ui.select({ 'Revert selected', unpack(files) }, {
-        prompt = 'Select files',
-        format_item = function(f)
-          return (selection[f] and '✓ ' or '') .. f
-        end,
-      }, function(f, i)
-        if i == 1 then
-          confirm(vim.tbl_keys(selection))
-        elseif f then
-          selection[f] = not selection[f] or nil
-          choose()
-        end
-      end)
-    end
-    choose()
+    end)
   end
   require('telescope.pickers')
     .new({}, {
@@ -142,13 +150,19 @@ local function show(c, scope)
       finder = require('telescope.finders').new_table {
         results = rows,
         entry_maker = function(row)
-          return { value = row, display = row.label, ordinal = row.label }
+          return {
+            value = row,
+            ordinal = row.label,
+            display = function()
+              return row.label, { { { 0, 19 }, 'TelescopeResultsNumber' } }
+            end,
+          }
         end,
       },
       sorter = require('telescope.config').values.generic_sorter {},
       previewer = require('telescope.previewers').new_buffer_previewer {
         define_preview = function(self, entry)
-          vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, changes(entry.value))
+          vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, changes(entry.value).lines)
           vim.bo[self.state.bufnr].filetype = 'diff'
         end,
       },
@@ -165,7 +179,7 @@ local function show(c, scope)
               return restore(row, key == 's')
             end
             if key == 'enter' then
-              return scratch(changes(row))
+              return Panel.diff(changes(row))
             end
             local snap = store.snapshot(entries[row.i])
             local function open(file)
@@ -174,14 +188,22 @@ local function show(c, scope)
               end
               local old = content(c, snap.files[file])
               if key == 'o' then
-                return scratch(vim.split(old, '\n'), vim.filetype.match { filename = file } or '')
+                return Panel.open {
+                  title = 'Local History',
+                  detail = file .. ' · ' .. row.label:sub(1, 19),
+                  lines = vim.split(old, '\n'),
+                  ft = vim.filetype.match { filename = file } or 'text',
+                }
               end
               local path = c.root .. '/' .. file
               local b = vim.fn.bufnr(path)
               local current = b >= 0 and vim.api.nvim_buf_is_loaded(b) and table.concat(vim.api.nvim_buf_get_lines(b, 0, -1, false), '\n')
                 or vim.uv.fs_stat(path) and store.read(path)
                 or ''
-              scratch(vim.split(vim.text.diff(old, current, { ctxlen = 3 }), '\n'))
+              local lines = { '--- ' .. file .. ' · ' .. row.label:sub(1, 19), '+++ ' .. file .. ' · current' }
+              local diff = vim.text.diff(old, current, { ctxlen = 3 })
+              vim.list_extend(lines, diff == '' and { 'No differences' } or vim.split(diff, '\n'))
+              Panel.diff { title = 'Compare with current', detail = file, lines = lines, files = { 1 } }
             end
             local files = vim.tbl_filter(scope, vim.tbl_keys(snap.files))
             if #files == 1 then

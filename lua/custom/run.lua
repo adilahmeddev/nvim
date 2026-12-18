@@ -137,8 +137,9 @@ function M.run(mode)
     end
     vim.ui.select(rows, {
       prompt = 'Run configuration',
+      kind = 'workspace',
       format_item = function(r)
-        return r.params and ('Recent · ' .. r.name .. ' ' .. vim.json.encode(r.params)) or r.name
+        return r.params and ('Recent · ' .. r.name .. ' ' .. vim.json.encode(r.params)) or 'Template · ' .. r.name
       end,
     }, select)
   end)

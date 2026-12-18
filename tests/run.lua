@@ -2,6 +2,7 @@
 -- Run each suite in a fresh process, with a deadline and an explicit completion marker.
 local tests = {
   { 'tests/parity.lua', 'Parity checks passed' },
+  { 'tests/panels.lua', 'Panels passed' },
   { 'tests/restart.lua', 'Restart passed', clean = true },
   { 'tests/search.lua', 'Telescope passed' },
   { 'tests/overseer.lua', 'Overseer passed' },

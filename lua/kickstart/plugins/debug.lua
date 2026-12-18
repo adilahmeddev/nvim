@@ -39,7 +39,14 @@ return {
           type = 'codelldb',
           request = 'launch',
           program = function()
-            return vim.fn.input('Executable: ', vim.fn.getcwd() .. '/', 'file')
+            local co = coroutine.running()
+            vim.ui.input(
+              { prompt = 'Executable', default = vim.fn.getcwd() .. '/', completion = 'file' },
+              vim.schedule_wrap(function(path)
+                coroutine.resume(co, path and path ~= '' and path or d.ABORT)
+              end)
+            )
+            return coroutine.yield()
           end,
           cwd = '${workspaceFolder}',
         },
