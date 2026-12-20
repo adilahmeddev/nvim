@@ -71,11 +71,7 @@ function M.setup()
       if vim.fn.argc() ~= 0 or vim.v.this_session ~= '' or vim.bo.modified or api.nvim_buf_get_name(0) ~= '' then
         return
       end
-      if MiniSessions.detected[name()] then
-        MiniSessions.read(name())
-      else
-        starter.open()
-      end
+      starter.open()
     end,
   })
   api.nvim_create_autocmd('VimLeavePre', { callback = save })
