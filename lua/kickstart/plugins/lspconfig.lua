@@ -165,7 +165,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
     end
 
-    vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
     vim.lsp.codelens.enable(true, { bufnr = event.buf })
     map('<leader>rR', function()
       vim.lsp.buf.code_action { context = { only = { 'refactor' } } }
